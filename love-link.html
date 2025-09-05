@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>For You 💖</title>
+  <meta name="description" content="A sweet step-by-step surprise ending with 'I love you too'" />
+  <style>
+    :root {
+      --bg1: #0ea5e9; /* sky-500 */
+      --bg2: #a78bfa; /* violet-400 */
+      --card: rgba(255,255,255,0.1);
+      --text: #ffffff;
+      --muted: rgba(255,255,255,0.7);
+      --btn: #111827; /* gray-900 */
+      --btn-text: #ffffff;
+      --accent: #f472b6; /* pink-400 */
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--text);
+      background: radial-gradient(1200px 800px at 20% 10%, #1e293b, #0b1020),
+                  linear-gradient(120deg, var(--bg1), var(--bg2));
+      background-blend-mode: overlay, normal;
+      display:flex; align-items:center; justify-content:center; padding:24px;
+      overflow:hidden;
+    }
+    .card{
+      width:min(520px, 94vw); backdrop-filter: blur(10px);
+      background:var(--card); border:1px solid rgba(255,255,255,0.12);
+      border-radius:24px; padding:28px; box-shadow:0 20px 60px rgba(0,0,0,.35);
+      position:relative;
+    }
+    .title{font-weight:700; font-size:clamp(22px, 3.4vw, 28px); margin:0 0 10px}
+    .subtitle{margin:0 0 16px; color:var(--muted); font-size:clamp(14px, 2.6vw, 16px)}
+    .bubble{
+      min-height:120px; border-radius:18px; background:rgba(255,255,255,0.08);
+      border:1px solid rgba(255,255,255,0.14); padding:18px 16px; line-height:1.6;
+      font-size:clamp(18px, 3.8vw, 22px);
+    }
+    .controls{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap}
+    button{
+      appearance:none; border:none; cursor:pointer; padding:12px 16px;
+      border-radius:14px; font-weight:600; font-size:16px; letter-spacing:.2px;
+      background:var(--btn); color:var(--btn-text); box-shadow:0 8px 20px rgba(0,0,0,.3);
+      transition: transform .08s ease, box-shadow .2s ease, opacity .2s ease;
+    }
+    button.secondary{ background:transparent; color:var(--text); border:1px solid rgba(255,255,255,0.25)}
+    button:active{ transform: translateY(1px) }
+    .hint{ color:var(--muted); font-size:13px; margin-top:6px }
+    .footer{ margin-top:12px; color:var(--muted); font-size:13px; text-align:center }
+    .heart{ position:absolute; font-size:14px; opacity:0; animation: floatUp 2.4s linear forwards }
+    @keyframes floatUp {
+      0% { transform: translateY(0) translateX(0) scale(0.9); opacity:0 }
+      10% { opacity:1 }
+      100% { transform: translateY(-160px) translateX(var(--x, 0px)) scale(1.4); opacity:0 }
+    }
+    .type-caret{ display:inline-block; width:1ch; border-right:2px solid rgba(255,255,255,0.9); animation: blink .9s steps(1,end) infinite }
+    @keyframes blink { 50% { border-color: transparent } }
+    a.plain{color:inherit}
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <h1 class="title" id="title">একটা ছোট্ট সারপ্রাইজ 💌</h1>
+    <p class="subtitle">ধীরে ধীরে ক্লিক করো… শেষে বিশেষ কিছু থাকবে 😉</p>
+
+    <div class="bubble" id="bubble" aria-live="polite"></div>
+
+    <div class="controls">
+      <button id="btnNext">Next →</button>
+      <button class="secondary" id="btnRestart" title="পুনরায় শুরু">Restart</button>
+      <button class="secondary" id="btnCopy" title="এই লিংক কপি করো">Copy Link</button>
+    </div>
+    <div class="hint">Tip: নাম সেট করতে লিংকের শেষে <code>?name=Ayra</code> যোগ করো।</div>
+    <div class="footer">Made with ❤️ just for you</div>
+  </div>
+
+  <script>
+    // Helper: get query param
+    function getParam(name){
+      const url = new URL(window.location);
+      return url.searchParams.get(name);
+    }
+
+    const userName = (getParam('name') || 'Sona').trim();
+
+    // Steps (Banglish + emoji)
+    const steps = [
+      `${userName}, shono… 😊`,
+      'Ami onekdin dhore ekta kotha bolte chai…',
+      'Tumi amar kache khub special 💫',
+      'Jodi tumi hasi, ami-o hasi 🙂',
+      'Ebar shesh ta dekhar jonno ready? 💖',
+      'I love you too ❤️'
+    ];
+
+    const bubble = document.getElementById('bubble');
+    const btnNext = document.getElementById('btnNext');
+    const btnRestart = document.getElementById('btnRestart');
+    const btnCopy = document.getElementById('btnCopy');
+
+    let stepIndex = 0;
+
+    function showStep(){
+      bubble.textContent = steps[stepIndex];
+      stepIndex++;
+      if(stepIndex >= steps.length){
+        btnNext.disabled = true;
+        btnNext.style.opacity = 0.5;
+        spawnHearts();
+      }
+    }
+
+    function restart(){
+      stepIndex = 0;
+      btnNext.disabled = false;
+      btnNext.style.opacity = 1;
+      bubble.textContent = '';
+    }
+
+    function spawnHearts(){
+      for(let i=0;i<12;i++){
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.style.left = Math.random()*90+'%';
+        heart.style.bottom = '0';
+        heart.style.setProperty('--x', (Math.random()*120-60)+'px');
+        heart.textContent = '❤️';
+        document.body.appendChild(heart);
+        setTimeout(()=>heart.remove(), 2400);
+      }
+    }
+
+    btnNext.addEventListener('click', showStep);
+    btnRestart.addEventListener('click', restart);
+    btnCopy.addEventListener('click', ()=>{
+      navigator.clipboard.writeText(window.location.href).then(()=>{
+        alert('লিংক কপি হয়ে গেছে!');
+      });
+    });
+  </script>
+</body>
+</html>
